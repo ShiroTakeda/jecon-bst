@@ -1781,20 +1781,20 @@ FUNCTION {format.names}
              { bst.author.name #0 =
                bst.author.name #1 = or
                  % Last name - first name
-                 { s nameptr "{ll}" format.name$ 'ss :=
+                 { s nameptr "{vv~}{ll}" format.name$ 'ss :=
                    s nameptr "{ff}" format.name$ 'tt :=
                    ss bst.touten.jp * tt * 't := }
                  % First name - Last name
-                 { s nameptr "{ff~}{ll}" format.name$ 't := }
+                 { s nameptr "{ff~}{vv~}{ll}" format.name$ 't := }
                if$
              }
              % A-1-2-2: first author 以外のケース (first name - last name の order)
              { bst.author.name #0 =
                bst.author.name #2 = or
                  % First name - Last name
-                 { s nameptr "{ff~}{ll}" format.name$ 't := }
+                 { s nameptr "{ff~}{vv~}{ll}" format.name$ 't := }
                  % Last name - First name
-                 { s nameptr "{ll}" format.name$ 'ss :=
+                 { s nameptr "{vv~}{ll}" format.name$ 'ss :=
                    s nameptr "{ff}" format.name$ 'tt :=
                    ss bst.touten.jp * tt * 't := }
                if$
@@ -3865,7 +3865,7 @@ FUNCTION {format.lab.names.full}
 		if$
 	      }
 	      % first name が alphabet のケース（外国人名のケース）
-	      { s nameptr "{ll}" format.name$ 't := }
+	      { s nameptr "{vv~}{ll}" format.name$ 't := }
 	    if$
 	    nameptr #1 >
 	      { namesleft #1 >
@@ -3939,12 +3939,12 @@ FUNCTION {format.lab.names.abb}
 	      t bst.and.others.jp * }
 
 	    % first name が alphabet のケース（外国人名のケース）
-	    { s #1 "{ll}" format.name$ 't := 
+	    { s #1 "{vv~}{ll}" format.name$ 't := 
 	      t bst.and.others.jp * }
 	  if$
 	 }
 	 % author名がアルファベットのケース
-	 { s #1 "{ll}" format.name$ bst.and.others * }
+	 { s #1 "{vv~}{ll}" format.name$ bst.and.others * }
        if$
      }
    if$
