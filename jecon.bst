@@ -3772,6 +3772,107 @@ FUNCTION {chop.word}
   if$
 }
 
+%%% 非 ASCII の文字で始まる語を von 部と誤認しないための補正
+% BibTeX は語の中で最初に現れる ASCII の英字で大文字・小文字を判定する．そのため
+% UTF-8 で書いた「Łoś Nowak, J.」の Łoś は，o が小文字なので von 部と判定され，
+% 並べ替えでは Nowak の位置に並ぶ（TeX 記法の {\L}o{\'s} Nowak は L の位置に並ぶ）．
+% 実際の von 部（van, von, de, della など）はどれも ASCII の文字で始まるので，
+% 「非 ASCII の文字で始まる語は von 部に入れない」として並べ替えキーを作る．
+% upbibtex（bst.pbibtex.version が #0）のときだけ補正する．
+INTEGERS { nv.k nv.i nv.len nv.depth }
+STRINGS { nv.s nv.von nv.tok nv.pre nv.post nv.c nv.rest nv.new }
+
+% 語が非 ASCII の文字（和文を除く）で始まるなら 1，そうでなければ 0 を返す．
+% upbibtex の substring$ は1文字分を返し，text.length$ はそのバイト数を返すので，
+% バイト数が 2 以上なら非 ASCII の文字と判断する．
+FUNCTION {nonascii.initial}
+{ #1 #1 substring$ 'nv.c :=
+  nv.c empty$
+    { #0 }
+    { nv.c is.kanji.str$
+	{ #0 }
+	{ nv.c text.length$ #1 > }
+      if$
+    }
+  if$
+}
+
+% 名前リスト s と番号 i を受け取り，format.name$ に渡す名前リストと番号を返す（s i -> s' i'）．
+% i 番目の名前の von 部に非 ASCII の文字で始まる語があれば，その語から後ろを姓に含めて
+% 「von {姓}, Jr, 名」の形の1人分の名前に組み直し，番号 1 とともに返す．
+% 補正が要らない名前は s と i をそのまま返すので，並べ替えキーは従来と変わらない．
+% 組み直した名前の von 部が元の von 部の前半と一致しない場合（{de la} のように
+% 波括弧で囲んだ von 部など）も，補正せずにそのまま返す．
+FUNCTION {fix.nonascii.von}
+{ 'nv.k :=
+  'nv.s :=
+  nv.s nv.k "{vv{ }}" format.name$ 'nv.von :=
+  bst.pbibtex.version #0 = not
+  nv.von empty$ or
+    { nv.s nv.k }
+    { "" 'nv.pre :=
+      "" 'nv.post :=
+      "" 'nv.tok :=
+      #0 'nv.depth :=
+      #1 'nv.i :=
+      nv.von " " * 'nv.von :=
+      % von 部を（波括弧の外の）空白で語に分け，非 ASCII の文字で始まる最初の語から
+      % 後ろを nv.post に集める．empty$ は空白だけの文字列も空とみなすので，
+      % 終わりの判定には "" = を使う．
+      { nv.von nv.i #1 substring$ 'nv.c :=
+	nv.c "" = not
+      }
+      { nv.c text.length$ 'nv.len :=
+	nv.len #1 <
+	  { #1 'nv.len := }
+	  'skip$
+	if$
+	nv.c "{" =
+	  { nv.depth #1 + 'nv.depth := }
+	  { nv.c "}" =
+	      { nv.depth #1 - 'nv.depth := }
+	      'skip$
+	    if$
+	  }
+	if$
+	nv.c " " = nv.depth #0 = and
+	  { nv.post empty$ nv.tok nonascii.initial not and
+	      { nv.pre empty$
+		  { nv.tok 'nv.pre := }
+		  { nv.pre " " * nv.tok * 'nv.pre := }
+		if$
+	      }
+	      { nv.post nv.tok * " " * 'nv.post := }
+	    if$
+	    "" 'nv.tok :=
+	  }
+	  { nv.tok nv.c * 'nv.tok := }
+	if$
+	nv.i nv.len + 'nv.i :=
+      }
+      while$
+      nv.post empty$
+	{ nv.s nv.k }
+	{ nv.s nv.k "{jj}" format.name$ 'nv.rest :=
+	  nv.rest empty$
+	    { nv.s nv.k "{, ff}" format.name$ 'nv.rest := }
+	    { ", " nv.rest * nv.s nv.k "{, ff}" format.name$ * 'nv.rest := }
+	  if$
+	  nv.pre empty$
+	    { "{" }
+	    { nv.pre " {" * }
+	  if$
+	  nv.post * nv.s nv.k "{ll{ }}" format.name$ * "}" * nv.rest * 'nv.new :=
+	  nv.new #1 "{vv{ }}" format.name$ nv.pre =
+	    { nv.new #1 }
+	    { nv.s nv.k }
+	  if$
+	}
+      if$
+    }
+  if$
+}
+
 %%% ソート用に名前を加工
 FUNCTION {sort.format.names}
 { 's :=
@@ -3794,7 +3895,7 @@ FUNCTION {sort.format.names}
 	     { s nameptr "{ll }{ff}" format.name$ 't := }
 	   if$
 	 }
-	 { s nameptr "{ll}{ ff}{ jj}" format.name$ 't := }
+	 { s nameptr fix.nonascii.von "{ll}{ ff}{ jj}" format.name$ 't := }
       if$
       nameptr #1 =
 	 { t " 0 " * 't := }
@@ -3831,7 +3932,7 @@ FUNCTION {sort.format.names.abb}
 	     { s #1 "{ll }{ff}" format.name$ " et al. " * }
 	   if$
 	 }
-	 { s #1 "{ll}{ ff}{ jj}" format.name$ " et al. " * }
+	 { s #1 fix.nonascii.von "{ll}{ ff}{ jj}" format.name$ " et al. " * }
        if$
      }
   if$
