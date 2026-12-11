@@ -3757,9 +3757,349 @@ FUNCTION {set.order.cited}
 %%% 全てのエントリーに対し実行
 ITERATE {set.order.cited}
   
+%%% 並べ替えキーで UTF-8 のラテン文字を ASCII に置き換える
+% purify$ は {\L}o{\'s} や {\AA}str{\"o}m のような TeX 記法を los，astrom のように
+% ASCII に落とすが，UTF-8 で直接書いた Łoś や Åström はそのまま残し，change.case$ でも
+% 小文字にしない．そのため UTF-8 で書いた名前は z より後ろに並び，同じ名前でも
+% 書き方によって並び順が変わっていた．
+% latin.fold は1文字ずつ見ていき，マルチバイト文字のうち下の表のラテン文字を ASCII に
+% 置き換える．置き換え方は TeX 記法を purify$ に通したときに合わせる
+% （Ł -> l，Å -> a，ß -> ss，Æ -> ae）．表にない文字（和文，ギリシア文字，キリル文字など）は
+% そのまま残す．upbibtex（bst.pbibtex.version が #0）のときだけ置き換える．
+% 対象: U+00C0〜U+017F，Ơ ơ Ư ư Ș ș Ț ț，U+1EA0〜U+1EF9（ベトナム語），’ ‘ ʼ．
+% 表は Python の unicodedata.normalize("NFD", c) の先頭の文字を小文字にして作り，
+% 分解できない文字（Ł，Ø，Đ，Þ，ß，Æ，Œ など）は個別に定めた．
+STRINGS { lf.c lf.out lf.s lf.res }
+INTEGERS { lf.i lf.len }
+
+FUNCTION {latin.fold.char}
+{ 'lf.c :=
+  lf.c 'lf.out :=
+  lf.c "À" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Á" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Â" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ã" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ä" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Å" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Æ" = { "ae" 'lf.out := } 'skip$ if$
+  lf.c "Ç" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "È" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "É" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ê" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ë" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ì" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Í" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Î" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ï" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ð" = { "d" 'lf.out := } 'skip$ if$
+  lf.c "Ñ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "Ò" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ó" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ô" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Õ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ö" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ø" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ù" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ú" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Û" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ü" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ý" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Þ" = { "th" 'lf.out := } 'skip$ if$
+  lf.c "ß" = { "ss" 'lf.out := } 'skip$ if$
+  lf.c "à" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "á" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "â" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ã" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ä" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "å" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "æ" = { "ae" 'lf.out := } 'skip$ if$
+  lf.c "ç" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "è" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "é" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ê" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ë" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ì" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "í" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "î" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ï" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ð" = { "d" 'lf.out := } 'skip$ if$
+  lf.c "ñ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "ò" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ó" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ô" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "õ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ö" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ø" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ù" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ú" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "û" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ü" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ý" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "þ" = { "th" 'lf.out := } 'skip$ if$
+  lf.c "ÿ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Ā" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ā" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ă" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ă" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ą" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ą" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ć" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "ć" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "Ĉ" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "ĉ" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "Ċ" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "ċ" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "Č" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "č" = { "c" 'lf.out := } 'skip$ if$
+  lf.c "Ď" = { "d" 'lf.out := } 'skip$ if$
+  lf.c "ď" = { "d" 'lf.out := } 'skip$ if$
+  lf.c "Đ" = { "d" 'lf.out := } 'skip$ if$
+  lf.c "đ" = { "d" 'lf.out := } 'skip$ if$
+  lf.c "Ē" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ē" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ĕ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ĕ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ė" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ė" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ę" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ę" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ě" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ě" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ĝ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "ĝ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "Ğ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "ğ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "Ġ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "ġ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "Ģ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "ģ" = { "g" 'lf.out := } 'skip$ if$
+  lf.c "Ĥ" = { "h" 'lf.out := } 'skip$ if$
+  lf.c "ĥ" = { "h" 'lf.out := } 'skip$ if$
+  lf.c "Ħ" = { "h" 'lf.out := } 'skip$ if$
+  lf.c "ħ" = { "h" 'lf.out := } 'skip$ if$
+  lf.c "Ĩ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ĩ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ī" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ī" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ĭ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ĭ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Į" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "į" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "İ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ı" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ĳ" = { "ij" 'lf.out := } 'skip$ if$
+  lf.c "ĳ" = { "ij" 'lf.out := } 'skip$ if$
+  lf.c "Ĵ" = { "j" 'lf.out := } 'skip$ if$
+  lf.c "ĵ" = { "j" 'lf.out := } 'skip$ if$
+  lf.c "Ķ" = { "k" 'lf.out := } 'skip$ if$
+  lf.c "ķ" = { "k" 'lf.out := } 'skip$ if$
+  lf.c "ĸ" = { "k" 'lf.out := } 'skip$ if$
+  lf.c "Ĺ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "ĺ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "Ļ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "ļ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "Ľ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "ľ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "Ŀ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "ŀ" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "Ł" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "ł" = { "l" 'lf.out := } 'skip$ if$
+  lf.c "Ń" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "ń" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "Ņ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "ņ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "Ň" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "ň" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "ŉ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "Ŋ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "ŋ" = { "n" 'lf.out := } 'skip$ if$
+  lf.c "Ō" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ō" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ŏ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ŏ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ő" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ő" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Œ" = { "oe" 'lf.out := } 'skip$ if$
+  lf.c "œ" = { "oe" 'lf.out := } 'skip$ if$
+  lf.c "Ŕ" = { "r" 'lf.out := } 'skip$ if$
+  lf.c "ŕ" = { "r" 'lf.out := } 'skip$ if$
+  lf.c "Ŗ" = { "r" 'lf.out := } 'skip$ if$
+  lf.c "ŗ" = { "r" 'lf.out := } 'skip$ if$
+  lf.c "Ř" = { "r" 'lf.out := } 'skip$ if$
+  lf.c "ř" = { "r" 'lf.out := } 'skip$ if$
+  lf.c "Ś" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "ś" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "Ŝ" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "ŝ" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "Ş" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "ş" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "Š" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "š" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "Ţ" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "ţ" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "Ť" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "ť" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "Ŧ" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "ŧ" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "Ũ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ũ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ū" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ū" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ŭ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ŭ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ů" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ů" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ű" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ű" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ų" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ų" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ŵ" = { "w" 'lf.out := } 'skip$ if$
+  lf.c "ŵ" = { "w" 'lf.out := } 'skip$ if$
+  lf.c "Ŷ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "ŷ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Ÿ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Ź" = { "z" 'lf.out := } 'skip$ if$
+  lf.c "ź" = { "z" 'lf.out := } 'skip$ if$
+  lf.c "Ż" = { "z" 'lf.out := } 'skip$ if$
+  lf.c "ż" = { "z" 'lf.out := } 'skip$ if$
+  lf.c "Ž" = { "z" 'lf.out := } 'skip$ if$
+  lf.c "ž" = { "z" 'lf.out := } 'skip$ if$
+  lf.c "Ơ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ơ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ư" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ư" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ș" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "ș" = { "s" 'lf.out := } 'skip$ if$
+  lf.c "Ț" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "ț" = { "t" 'lf.out := } 'skip$ if$
+  lf.c "Ạ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ạ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ả" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ả" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ấ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ấ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ầ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ầ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ẩ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ẩ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ẫ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ẫ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ậ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ậ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ắ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ắ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ằ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ằ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ẳ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ẳ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ẵ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ẵ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ặ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "ặ" = { "a" 'lf.out := } 'skip$ if$
+  lf.c "Ẹ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ẹ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ẻ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ẻ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ẽ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ẽ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ế" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ế" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ề" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ề" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ể" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ể" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ễ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ễ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ệ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "ệ" = { "e" 'lf.out := } 'skip$ if$
+  lf.c "Ỉ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ỉ" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ị" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "ị" = { "i" 'lf.out := } 'skip$ if$
+  lf.c "Ọ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ọ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ỏ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ỏ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ố" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ố" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ồ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ồ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ổ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ổ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ỗ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ỗ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ộ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ộ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ớ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ớ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ờ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ờ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ở" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ở" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ỡ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ỡ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ợ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "ợ" = { "o" 'lf.out := } 'skip$ if$
+  lf.c "Ụ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ụ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ủ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ủ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ứ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ứ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ừ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ừ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ử" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ử" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ữ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ữ" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ự" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "ự" = { "u" 'lf.out := } 'skip$ if$
+  lf.c "Ỳ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "ỳ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Ỵ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "ỵ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Ỷ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "ỷ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "Ỹ" = { "y" 'lf.out := } 'skip$ if$
+  lf.c "ỹ" = { "y" 'lf.out := } 'skip$ if$
+  % 右引用符などのアポストロフィは，ASCII の ' と同じく取り除く（O’Neill -> oneill）
+  lf.c "’" = { "" 'lf.out := } 'skip$ if$
+  lf.c "‘" = { "" 'lf.out := } 'skip$ if$
+  lf.c "ʼ" = { "" 'lf.out := } 'skip$ if$
+  lf.out
+}
+
+FUNCTION {latin.fold}
+{ 'lf.s :=
+  "" 'lf.res :=
+  #1 'lf.i :=
+  % empty$ は空白だけの文字列も空とみなすので，終わりの判定には "" = を使う．
+  { lf.s lf.i #1 substring$ 'lf.c :=
+    lf.c "" = not
+  }
+  { lf.c text.length$ 'lf.len :=
+    lf.len #1 >
+      { lf.res lf.c latin.fold.char * 'lf.res := }
+      { #1 'lf.len :=
+	lf.res lf.c * 'lf.res :=
+      }
+    if$
+    lf.i lf.len + 'lf.i :=
+  }
+  while$
+  lf.res
+}
+
 %%% 記号を除去し、小文字に変換
+% upbibtex のときは，UTF-8 のラテン文字も ASCII に置き換える（latin.fold）．
 FUNCTION {sortify}
-{ purify$ "l" change.case$ }
+{ purify$
+  bst.pbibtex.version #0 =
+    { latin.fold }
+    'skip$
+  if$
+  "l" change.case$
+}
 
 %%% 先頭何文字かを除去する。
 % s の最初から len 文字を除去
