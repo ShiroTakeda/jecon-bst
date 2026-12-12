@@ -5,7 +5,7 @@
 % Copyright (C) 2002-2018 Shiro Takeda
 % First-written: <2002/11/03>
 % Time-stamp: <2025-12-11 14:46:25 st>
-% Version 6.6
+% Version 6.6.1
 % Keywords: TeX, BibTeX, bst 
 % URL: https://github.com/ShiroTakeda/jecon-bst
 
@@ -38,7 +38,7 @@
 
 
 % version 指定
-FUNCTION {jecon.version} { "6.6" }
+FUNCTION {jecon.version} { "6.6.1" }
 
 % Debug mode．0 以外を指定すると様々な情報を表示させることが可能．
 FUNCTION {jecon.debug}
@@ -1781,20 +1781,20 @@ FUNCTION {format.names}
              { bst.author.name #0 =
                bst.author.name #1 = or
                  % Last name - first name
-                 { s nameptr "{ll}" format.name$ 'ss :=
+                 { s nameptr "{vv~}{ll}" format.name$ 'ss :=
                    s nameptr "{ff}" format.name$ 'tt :=
                    ss bst.touten.jp * tt * 't := }
                  % First name - Last name
-                 { s nameptr "{ff~}{ll}" format.name$ 't := }
+                 { s nameptr "{ff~}{vv~}{ll}" format.name$ 't := }
                if$
              }
              % A-1-2-2: first author 以外のケース (first name - last name の order)
              { bst.author.name #0 =
                bst.author.name #2 = or
                  % First name - Last name
-                 { s nameptr "{ff~}{ll}" format.name$ 't := }
+                 { s nameptr "{ff~}{vv~}{ll}" format.name$ 't := }
                  % Last name - First name
-                 { s nameptr "{ll}" format.name$ 'ss :=
+                 { s nameptr "{vv~}{ll}" format.name$ 'ss :=
                    s nameptr "{ff}" format.name$ 'tt :=
                    ss bst.touten.jp * tt * 't := }
                if$
@@ -3865,7 +3865,7 @@ FUNCTION {format.lab.names.full}
 		if$
 	      }
 	      % first name が alphabet のケース（外国人名のケース）
-	      { s nameptr "{ll}" format.name$ 't := }
+	      { s nameptr "{vv~}{ll}" format.name$ 't := }
 	    if$
 	    nameptr #1 >
 	      { namesleft #1 >
@@ -3939,12 +3939,12 @@ FUNCTION {format.lab.names.abb}
 	      t bst.and.others.jp * }
 
 	    % first name が alphabet のケース（外国人名のケース）
-	    { s #1 "{ll}" format.name$ 't := 
+	    { s #1 "{vv~}{ll}" format.name$ 't := 
 	      t bst.and.others.jp * }
 	  if$
 	 }
 	 % author名がアルファベットのケース
-	 { s #1 "{ll}" format.name$ bst.and.others * }
+	 { s #1 "{vv~}{ll}" format.name$ bst.and.others * }
        if$
      }
    if$

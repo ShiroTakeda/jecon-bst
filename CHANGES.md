@@ -11,6 +11,24 @@ jecon.bst の変更履歴．
 
 ## 変更点（上が新しい）
 
+## Ver. 6.6.1
+
+* 2026-12-01: 欧文の著者名で von 部（van der など）が表示されない場合があるバグ
+  を修正（プルリクエスト #23）。次のケースで von 部が落ちていたため、1〜2名の欧
+  文だけのリストと同じように von 部も表示するようにした。
+  
+  - 著者が `bst.and.others.num` 人以上で「et al.」付きのラベルにするとき（関数
+    `format.lab.names.abb`）。
+  - 和文の著者を含むリストの中の欧文の著者（関数 `format.names`、
+    `format.lab.names.full`、`format.lab.names.abb`）。
+  
+  von 部を持たない名前の出力は変わらない。
+
+* 2026-12-04: 上記の修正を customization フォルダ内の bst ファイル（`jecon-a.bst`、
+  `jecon-b.bst`、`jecon-tategaki.bst`、`jecon-reverse.bst`、`jecon-no-sort.bst`、
+  `jecon-pbibtex.bst`、`jecon-sort-year.bst`、`jecon-sort-type.bst`）にも反映。
+
+
 ## Ver. 6.6
 
 * 関数 `bst.editor.btitle.order` を追加。英語文献で、editor と booktitle の順番
