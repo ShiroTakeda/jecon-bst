@@ -3,7 +3,7 @@ Filename:       CHANGES.txt
 Author:         Shiro Takeda
 e-mail          <shiro.takeda@gmail.com>
 First-written:  <2006/12/04>
-Time-stamp:     <2025-12-09 18:46:41 st>
+Time-stamp:     <2026-12-13 11:35:30 shiro>
 -->
 
 jecon.bst の変更履歴．
@@ -11,7 +11,7 @@ jecon.bst の変更履歴．
 
 ## 変更点（上が新しい）
 
-## Ver. 6.6.1
+## Ver. 6.7
 
 * 2026-12-01: 欧文の著者名で von 部（van der など）が表示されない場合があるバグ
   を修正（プルリクエスト #23）。次のケースで von 部が落ちていたため、1〜2名の欧
@@ -27,6 +27,36 @@ jecon.bst の変更履歴．
 * 2026-12-04: 上記の修正を customization フォルダ内の bst ファイル（`jecon-a.bst`、
   `jecon-b.bst`、`jecon-tategaki.bst`、`jecon-reverse.bst`、`jecon-no-sort.bst`、
   `jecon-pbibtex.bst`、`jecon-sort-year.bst`、`jecon-sort-type.bst`）にも反映。
+
+* 2026-12-12: UTF-8 で書いた欧文の著者名の並び順を修正（プルリクエスト #25）。
+  TeX 記法（`{\"u}` など）で書いた名前と同じ位置に並ぶようにした。
+
+  - UTF-8 で直接書いたアクセント付きのラテン文字（Ł、ü、Ø、Å など）を、並べ替
+    えでは ASCII の文字として扱うようにした（関数 `sortify`、`latin.fold`）。置
+    き換え方は TeX 記法を `purify$` に通したときに合わせている（Ł→l、Å→a、ß→ss、
+    Æ→ae）。和文、ギリシア文字、キリル文字などはそのまま。
+  - 「Łoś Nowak」のように非 ASCII の文字で始まる語が von 部と判定され、Nowak の
+    位置に並んでいたのを修正（関数 `fix.nonascii.von`、`sort.format.names`、
+    `sort.format.names.abb`）。van、von、de などの実際の von 部の扱いは変わらな
+    い。
+
+  どちらも並べ替えだけの修正で、表示は変わらない。また、`bst.pbibtex.version`
+  が `#0`（TeX Live 2021 以降の upbibtex）のときだけ働く。
+
+* 2026-12-13: 上記の修正を customization フォルダ内の bst ファイル（`jecon-a.bst`、
+  `jecon-b.bst`、`jecon-tategaki.bst`、`jecon-reverse.bst`、`jecon-no-sort.bst`、
+  `jecon-pbibtex.bst`、`jecon-sort-year.bst`、`jecon-sort-type.bst`）にも反映。
+
+* 2026-12-13: 上記の 2 つの修正（PR #23、#25）を確認するための文献を
+  `jecon-example-unicode.bib` に追加し、`jecon-example.tex` で引用するようにした。
+
+  - von 部を持つ名前：van der Waerden、de La Vallée Poussin。
+  - 同じ著者を TeX 記法と UTF-8 の両方で書いたもの：Łoś-Nowak、Łukasiewicz、
+    Ørsted、Müller。並べ替えで同じ位置に並ぶことを確認できる。
+
+  なお、UTF-8 で書いた「Łoś-Nowak」は「Łoś Nowak」と表示され、ハイフンが消える。
+  これは upbibtex の `format.name$` の動作によるもので（plain.bst でも同じ）、
+  jecon.bst の問題ではない。
 
 
 ## Ver. 6.6
