@@ -27,6 +27,13 @@ jecon.bst の変更履歴．
   `bst.sort.entry.type` を 0 以外にしたときの並び順だけで、既定の設定での出力は変
   わらない。customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-15: 直前の文献と著者が異なるのに、著者名が `\bysame`（横棒）で省略され
+  る場合があるバグを修正（関数 `forward.pass.two`）。`bst.use.bysame` が 1（既
+  定）で、`absorder` フィールドや `bst.sort.year`、`bst.sort.entry.type`、
+  `bst.no.sort` などの設定によって 2 回目の並べ替えで文献の順番が変わるときに起
+  きていた。jecon-example.pdf では、`absorder = 999` を指定した Takeda (2007) の
+  著者名が省略されていた。customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 

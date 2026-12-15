@@ -5180,7 +5180,11 @@ EXECUTE {reset.prev.author}
 FUNCTION {forward.pass.two}
 { bst.use.bysame #1 =
     % Type 1 の bysame を使うケース。
-    { author empty$
+    % 1回目の並べ替えの後の forward.pass で入れた "bysame" が残っていると、
+    % format.authors.alt (format.editors.alt) が著者名ではなく \bysame を返し、
+    % 著者を正しく比較できないので、先に空に戻しておく。
+    { "" 'extra.label.bysame :=
+      author empty$
 	{ editor empty$
 	    { "" }
 	    'format.editors.alt
