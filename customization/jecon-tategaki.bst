@@ -4595,15 +4595,20 @@ FUNCTION {reverse.num}
 
 %%% year を変換 (大きい数字 -> 小さい数字)
 FUNCTION {convert.year}
-{ 't := 
-  bst.reverse.year #0 =
-    % 普通の year の並び順
-    { t 'tt := }
-    % year の並び順をひっくり返すケース (新しいほど先に表示するケース)。
-    { t #1 #1 substring$ reverse.num 
-      t #2 #1 substring$ reverse.num *
-      t #3 #1 substring$ reverse.num *
-      t #4 #1 substring$ reverse.num * 'tt := }
+{ field.or.null 't :=
+  t empty$
+    % year がないときは、年のある文献の後に並ぶようにする。
+    { "9999" 'tt := }
+    { bst.reverse.year #0 =
+	% 普通の year の並び順
+	{ t 'tt := }
+	% year の並び順をひっくり返すケース (新しいほど先に表示するケース)。
+	{ t #1 #1 substring$ reverse.num 
+	  t #2 #1 substring$ reverse.num *
+	  t #3 #1 substring$ reverse.num *
+	  t #4 #1 substring$ reverse.num * 'tt := }
+      if$
+    }
   if$
   tt
 }
@@ -4628,7 +4633,7 @@ FUNCTION {calc.cyear}
     }
   if$
   duplicate$
-  year 'cyear :=
+  year field.or.null 'cyear :=
   " " year convert.year * field.or.null *
   sortify 'sort.label :=
 
