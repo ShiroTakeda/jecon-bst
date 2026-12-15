@@ -5,7 +5,7 @@
 % Copyright (C) 2002-2018 Shiro Takeda
 % First-written: <2002/11/03>
 % Time-stamp: <2025-12-11 14:45:54 st>
-% Version 6.7
+% Version 6.7.1
 % Keywords: TeX, BibTeX, bst 
 % URL: https://github.com/ShiroTakeda/jecon-bst
 
@@ -38,7 +38,7 @@
 
 
 % version 指定
-FUNCTION {jecon.version} { "6.7" }
+FUNCTION {jecon.version} { "6.7.1" }
 
 % Debug mode．0 以外を指定すると様々な情報を表示させることが可能．
 FUNCTION {jecon.debug}
@@ -2186,23 +2186,13 @@ FUNCTION {remove.irrelevant.kutoten}
 { 's :=
   s empty$
     { "" * }
-    { bst.pbibtex.version #2 =
-	{ s #-1 #1 substring$ "、" =
-	  s #-1 #1 substring$ "，" = or
-	  s #-1 #1 substring$ "。" = or
-	  s #-1 #1 substring$ "．" = or
-	    { s #-2 global.max$ substring$ "" * }
-	    { s }
-	  if$
-	}
-	{ s #-1 #3 substring$ "、" =
-	  s #-1 #3 substring$ "，" = or
-	  s #-1 #3 substring$ "。" = or
-	  s #-1 #3 substring$ "．" = or
- 	    { s #-6 global.max$ substring$ "" * }
-	    { s }
-	  if$
-	}
+    { s #-1 #1 substring$ 't :=
+      t "、" =
+      t "，" = or
+      t "。" = or
+      t "．" = or
+	{ s #1 s text.length$ t text.length$ - substring$ "" * }
+	{ s }
       if$
     }
   if$

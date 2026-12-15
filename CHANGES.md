@@ -3,13 +3,24 @@ Filename:       CHANGES.txt
 Author:         Shiro Takeda
 e-mail          <shiro.takeda@gmail.com>
 First-written:  <2006/12/04>
-Time-stamp:     <2026-12-13 11:35:30 shiro>
+Time-stamp:     <2026-12-15 15:42:29 st>
 -->
 
 jecon.bst の変更履歴．
 ==============================
 
 ## 変更点（上が新しい）
+
+## Ver. 6.7.1
+
+* 2026-12-15: 邦訳書の情報の末尾が欠けるバグを修正（関数
+  `remove.irrelevant.kutoten`）。upbibtex で、末尾の句読点を除くときに直前の文字
+  まで削っていたため、`jpublisher = {Springer Japan}`（`jyear` なし）が
+  「Springer Jap」のように表示されていた。末尾の 1 文字が句読点なら、その文字の
+  分だけ除くように書き直した（`bst.pbibtex.version` による分岐も不要になった）。
+  邦訳書の情報が漢字で終わる場合の出力は変わらない。customization フォルダ内の
+  bst ファイルにも反映。
+
 
 ## Ver. 6.7
 
@@ -57,7 +68,6 @@ jecon.bst の変更履歴．
   なお、UTF-8 で書いた「Łoś-Nowak」は「Łoś Nowak」と表示され、ハイフンが消える。
   これは upbibtex の `format.name$` の動作によるもので（plain.bst でも同じ）、
   jecon.bst の問題ではない。
-
 
 ## Ver. 6.6
 
