@@ -4809,7 +4809,7 @@ FUNCTION {bst.sort.entry.type.order}
 				 { "08" }
 				 { item.type "manual" =
 				     { "09" }
-				     { item.type "masterthesis" =
+				     { item.type "mastersthesis" =
 					 { "10" }
 					 { item.type "misc" =
 					     { "11" }

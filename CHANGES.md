@@ -21,6 +21,12 @@ jecon.bst の変更履歴．
   邦訳書の情報が漢字で終わる場合の出力は変わらない。customization フォルダ内の
   bst ファイルにも反映。
 
+* 2026-12-15: 修士論文（`@mastersthesis`）がタイプ別の並べ替えで最後に回るバグを
+  修正（関数 `bst.sort.entry.type.order`）。エントリータイプ名の綴りが
+  `masterthesis` と間違っていたため、「その他」の扱いになっていた。影響するのは
+  `bst.sort.entry.type` を 0 以外にしたときの並び順だけで、既定の設定での出力は変
+  わらない。customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 
