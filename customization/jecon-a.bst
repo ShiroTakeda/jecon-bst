@@ -1435,11 +1435,13 @@ FUNCTION {add.period.x}
   if$
 }
 
-%%% "、" や "，" を除去し、"．" を付ける（に変える）関数（日本語文献用）
+%%% "、" や "，"、"。"、"．" を除去し、"．" を付ける（に変える）関数（日本語文献用）
 FUNCTION {add.kanji.period.x}
 { duplicate$ 't :=
   % 後ろから1文字とって比較
   t #-1 #1 substring$ "，" =
+  t #-1 #1 substring$ "。" = or
+  t #-1 #1 substring$ "．" = or
     { #-2 global.max$ substring$ bst.kuten.jp * }
     { % 後ろから1文字とって比較
       t #-1 #1 substring$ "、" =

@@ -34,6 +34,12 @@ jecon.bst の変更履歴．
   きていた。jecon-example.pdf では、`absorder = 999` を指定した Takeda (2007) の
   著者名が省略されていた。customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-15: 日本語文献で句点が二重になるバグを修正（関数
+  `add.kanji.period.x`）。`note = {絶版。}` のように最後のフィールドが「。」や
+  「．」で終わっていると、「絶版。．」のように表示されていた。末尾の「。」「．」
+  を `bst.kuten.jp` の句点に置き換えるようにした。customization フォルダ内の bst
+  ファイルにも反映。
+
 
 ## Ver. 6.7
 
