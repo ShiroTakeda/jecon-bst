@@ -40,6 +40,19 @@ jecon.bst の変更履歴．
   を `bst.kuten.jp` の句点に置き換えるようにした。customization フォルダ内の bst
   ファイルにも反映。
 
+* 2026-12-15: `langid`（`language`）フィールドで英語を指定しても、著者名やタイト
+  ルなどに日本語が含まれていると日本語文献として処理されるバグを修正（関数
+  `set.is.kanji.entry`）。値が `english`、`american`、`british`、`en`、および
+  `en-`、`en_` で始まるもの（`en-US` など）のときは、英語文献として処理する。
+
+  - 指定がない文献や、それ以外の値（`ja`、`french` など）の文献は、これまでどおり
+    自動判別する。
+  - 日本語文献に誤って `langid = {english}` などを指定していた場合は、英語文献の
+    形式に変わるので注意。
+  - `bst.pbibtex.version` が 1 のときにも、`japanese` などの指定が効くようになっ
+    た。
+  - customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 

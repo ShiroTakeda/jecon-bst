@@ -3701,30 +3701,29 @@ FUNCTION {set.is.kanji.entry.author}
 FUNCTION {set.is.kanji.entry}
 %% まず、langid (or language) フィールドで判断
 { langid empty$
-  language empty$ and
-    { #0 'is.kanji.entry := }
-    { langid empty$
-        { language "l" change.case$ 'templang := }
-        { langid "l" change.case$ 'templang := }
-      if$
-      templang "japanese" =
-      templang "chinese" = or
-      templang "korean" = or
-        { #1 'is.kanji.entry := }
+    { language field.or.null "l" change.case$ 'templang := }
+    { langid "l" change.case$ 'templang := }
+  if$
+  templang "japanese" =
+  templang "chinese" = or
+  templang "korean" = or
+    { #1 'is.kanji.entry := }
+    { templang "english" =
+      templang "american" = or
+      templang "british" = or
+      templang "en" = or
+      templang #1 #3 substring$ "en-" = or
+      templang #1 #3 substring$ "en_" = or
         { #0 'is.kanji.entry := }
+        %% 指定がないか、上のどれでもない値 (ja など) のときは、フィールドの値で自動判別
+        { author	field.or.null is.kanji.str$
+          title 	field.or.null is.kanji.str$ or
+          editor	field.or.null is.kanji.str$ or
+          journal	field.or.null is.kanji.str$ or
+          booktitle field.or.null is.kanji.str$ or
+          'is.kanji.entry := }
       if$
     }
-  if$
-  %% 次にフィールドの値で自動判別
-  is.kanji.entry
-  bst.pbibtex.version #1 = not and
-    'skip$
-    { author	field.or.null is.kanji.str$
-      title 	field.or.null is.kanji.str$ or
-      editor	field.or.null is.kanji.str$ or
-      journal	field.or.null is.kanji.str$ or
-      booktitle field.or.null is.kanji.str$ or
-      'is.kanji.entry := }
   if$
 }
 
