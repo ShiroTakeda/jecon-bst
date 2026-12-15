@@ -4644,7 +4644,8 @@ FUNCTION {calc.sort.label.abb}
 { sort.name empty$
     { author empty$
 	{ editor empty$
-	   { "" }
+	   % author も editor もないときは、引用のラベル (key など) を使う。
+	   { alabel 's := }
 	   { editor 's := }
 	  if$
 	}
