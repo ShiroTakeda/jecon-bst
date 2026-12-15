@@ -3301,7 +3301,7 @@ FUNCTION {article}
   format.output.title
   format.output.journal
   bst.year.position #2 =
-    { format.output.date }
+    { format.output.year }
     'skip$
   if$
   format.output.volume

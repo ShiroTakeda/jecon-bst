@@ -73,6 +73,12 @@ jecon.bst の変更履歴．
     文字の年の文献がある場合、`year` のない文献はその前に並ぶようになる。
   - customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-16: `bst.year.position` を 2 にすると、article タイプの文献で月が 2 回
+  表示されるバグを修正（関数 `article`）。journal の後に年だけを表示し、月は他の
+  設定と同じく最後に 1 回だけ表示するようにした。影響するのは
+  `bst.year.position` が 2 のときだけで、既定の設定での出力は変わらない。
+  customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 
