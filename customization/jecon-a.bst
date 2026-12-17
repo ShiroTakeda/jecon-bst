@@ -2563,14 +2563,14 @@ FUNCTION {format.output.number.series}
 { number empty$
   bst.hide.number #0 = not or
      % number is empty
-     { series empty$
+     { series empty$ volume empty$ not or
          'skip$
          % series is not empty.
          { format.output.series }
        if$
      }
      % number is not empty$
-     { series empty$
+     { series empty$ volume empty$ not or
 	 { is.kanji.entry
 	     { bst.number.pre.jp number convert.num * bst.number.post.jp * }
 	     { bst.number.pre number * bst.number.post * }
@@ -2581,7 +2581,7 @@ FUNCTION {format.output.number.series}
 	 { is.kanji.entry
 	     { bst.series.pre.jp series convert.num * bst.series.post.jp *
 	       bst.number.pre.jp * number convert.num * bst.number.post.jp * }
-	     { bst.in bst.series.pre * series * bst.series.post *
+	     { bst.series.pre series * bst.series.post *
 	       bst.number.pre * number * bst.number.post * }
 	   if$
 	   output.field

@@ -79,6 +79,17 @@ jecon.bst の変更履歴．
   `bst.year.position` が 2 のときだけで、既定の設定での出力は変わらない。
   customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-18: `series` フィールドのある文献で、叢書名の表示が崩れるバグを修正（関
+  数 `format.output.number.series`）。
+
+  - 英語文献に `series` と `number` があると、「in , Lecture Notes, No. 12」のよう
+    に余計な「in」が付いていた。「in」を付けずに「, Lecture Notes, No. 12」と表示
+    するようにした。
+  - `volume` と `series` があると、「Vol. 3 of Lecture Notes, Lecture Notes」のよ
+    うに `series` が 2 回表示されていた（日本語文献も同じ）。`volume` があるとき
+    は 1 回だけ表示するようにした。
+  - customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 
