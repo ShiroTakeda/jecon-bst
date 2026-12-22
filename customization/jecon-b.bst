@@ -678,6 +678,19 @@ FUNCTION {bst.translator.post.jp}
 { "（訳）" }	% (default)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%	jauthor, jkanyaku (邦訳書の訳者、監訳者)
+
+% jauthor の後に付ける文字列
+%
+FUNCTION {bst.jauthor.post.jp}
+{ "訳" }    % (default)
+
+% jkanyaku の後に付ける文字列
+%
+FUNCTION {bst.jkanyaku.post.jp}
+{ "監訳" }    % (default)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %	edition
 
 % edition の前に付ける文字列 (英語文献用)
@@ -2151,7 +2164,7 @@ FUNCTION {format.editors.alt}
 	{ #1 'bysame.check :=
 	  editor insert.bysame }
 	{ editor check.kanji.str
-	    { bst.author.pre.jp "xxx" editor format.names * }
+	    { bst.author.pre.jp "xxx" editor format.names * bst.author.post.jp * }
 	    { bst.author.pre "xxx" editor format.names * bst.author.post * }
 	  if$
 	}
@@ -3162,13 +3175,13 @@ FUNCTION {format.output.hoyakusho}
       jauthor empty$
 	{ jkanyaku empty$
             'skip$
-	    { "xxx" jkanyaku format.names * "監訳" * }
+	    { "xxx" jkanyaku format.names * bst.jkanyaku.post.jp * }
 	  if$
 	}
-	{ "xxx" jauthor format.names * "訳" *
+	{ "xxx" jauthor format.names * bst.jauthor.post.jp *
 	  jkanyaku empty$
             'skip$
-	    { bst.touten.jp * "xxx" jkanyaku format.names * "監訳" * }
+	    { bst.touten.jp * "xxx" jkanyaku format.names * bst.jkanyaku.post.jp * }
 	  if$
 	}
       if$

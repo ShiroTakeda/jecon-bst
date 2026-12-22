@@ -128,6 +128,16 @@ jecon.bst の変更履歴．
 * 2026-12-22: 実行されることのないコードを削除（関数 `format.lab.names.full`）。出力
   は変わらない。customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-22: 邦訳書の情報で、訳者（`jauthor`）と監訳者（`jkanyaku`）の後に付ける
+  文字列を変更できるようにした。カスタマイズ用の関数 `bst.jauthor.post.jp`（既定は
+  「訳」）と `bst.jkanyaku.post.jp`（既定は「監訳」）を追加。既定の設定での出力は変
+  わらない。customization フォルダ内の bst ファイルにも反映。
+
+* 2026-12-22: `bst.author.post.jp` を空以外にすると、同じ人が著者の文献と編者の文献
+  が続くときに、日本語文献の編者名が `\bysamejp` で省略されないバグを修正（関数
+  `format.editors.alt`）。既定の設定での出力は変わらない。customization フォルダ内の
+  bst ファイルにも反映。
+
 
 ## Ver. 6.7
 
