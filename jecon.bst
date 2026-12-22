@@ -2223,6 +2223,23 @@ FUNCTION {remove.irrelevant.pre.kutoten}
   if$
 }
 
+%%% 最初についている「，」、「、」、「。」、「．」を除去する関数 (邦訳書用)
+FUNCTION {remove.first.kutoten}
+{ 's :=
+  s empty$
+    { "" }
+    { s #1 #1 substring$ 't :=
+      t "、" =
+      t "，" = or
+      t "。" = or
+      t "．" = or
+	{ s t text.length$ #1 + global.max$ substring$ }
+	{ s }
+      if$
+    }
+  if$
+}
+
 %%% title の整形
 FUNCTION {format.title.sub}
 { bst.title.lower.case #0 =
@@ -3117,8 +3134,18 @@ FUNCTION {format.output.hoyakusho}
 	}
       if$
       jtitle empty$
-        'skip$
-	{ bst.touten.jp format.jtitle * bst.touten.jp * remove.irrelevant.pre.kutoten * }
+	{ jauthor empty$ jkanyaku empty$ and
+	    'skip$
+	    { bst.touten.jp * }
+	  if$
+	}
+	{ bst.touten.jp format.jtitle * bst.touten.jp * remove.irrelevant.pre.kutoten
+	  jauthor empty$ jkanyaku empty$ and
+	    { remove.first.kutoten }
+	    'skip$
+	  if$
+	  *
+	}
       if$
       jpublisher empty$
         'skip$

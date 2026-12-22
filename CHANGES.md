@@ -3,7 +3,7 @@ Filename:       CHANGES.txt
 Author:         Shiro Takeda
 e-mail          <shiro.takeda@gmail.com>
 First-written:  <2006/12/04>
-Time-stamp:     <2026-12-15 15:42:29 st>
+Time-stamp:     <2026-12-22 22:58:54 st>
 -->
 
 jecon.bst の変更履歴．
@@ -88,6 +88,16 @@ jecon.bst の変更履歴．
   - `volume` と `series` があると、「Vol. 3 of Lecture Notes, Lecture Notes」のよ
     うに `series` が 2 回表示されていた（日本語文献も同じ）。`volume` があるとき
     は 1 回だけ表示するようにした。
+  - customization フォルダ内の bst ファイルにも反映。
+
+* 2026-12-22: 邦訳書の情報で、読点が余計に付いたり抜けたりするバグを修正（関数
+  `format.output.hoyakusho`、新しい関数 `remove.first.kutoten`）。
+
+  - 訳者（`jauthor`、`jkanyaku`）がなく `jtitle` があると、「（，『本一』，…）」の
+    ように「，」で始まっていた。先頭の「，」を付けないようにした。
+  - 訳者があって `jtitle` がないと、「（山田太郎訳有斐閣，2007年）」のように訳者の
+    後の「，」が抜けていた。「（山田太郎訳，有斐閣，2007年）」と表示するようにし
+    た。
   - customization フォルダ内の bst ファイルにも反映。
 
 
