@@ -143,6 +143,13 @@ jecon.bst の変更履歴．
   `format.output.editors`）。既定の設定での出力は変わらない。customization フォルダ
   内の bst ファイルにも反映。
 
+* 2026-12-23: 2026-12-22 に修正した、訳者のない邦訳書の情報が「，」で始まるバグが、
+  TeX Live 2023 までの upbibtex では直っていなかったのを修正（関数
+  `format.output.hoyakusho`）。追加した関数 `remove.first.kutoten` は、古い upbibtex
+  で日本語の文字を正しく扱えないので削除し、以前からある `remove.pre.comma.period`
+  を使うようにした。あわせて、関数 `remove.irrelevant.pre.kutoten` の文字位置の誤り
+  も直した（出力は変わらない）。customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 

@@ -2266,27 +2266,10 @@ FUNCTION {remove.irrelevant.pre.kutoten}
 	  s #1 #6 substring$ "，，" = or
 	  s #1 #6 substring$ "，、" = or
 	  s #1 #6 substring$ "、，" = or
-	    { s #6 global.max$ substring$ }
+	    { s #4 global.max$ substring$ }
 	    { s }
 	  if$
 	}
-      if$
-    }
-  if$
-}
-
-%%% 最初についている「，」、「、」、「。」、「．」を除去する関数 (邦訳書用)
-FUNCTION {remove.first.kutoten}
-{ 's :=
-  s empty$
-    { "" }
-    { s #1 #1 substring$ 't :=
-      t "、" =
-      t "，" = or
-      t "。" = or
-      t "．" = or
-	{ s t text.length$ #1 + global.max$ substring$ }
-	{ s }
       if$
     }
   if$
@@ -3193,7 +3176,7 @@ FUNCTION {format.output.hoyakusho}
 	}
 	{ bst.touten.jp format.jtitle * bst.touten.jp * remove.irrelevant.pre.kutoten
 	  jauthor empty$ jkanyaku empty$ and
-	    { remove.first.kutoten }
+	    { remove.pre.comma.period }
 	    'skip$
 	  if$
 	  *
