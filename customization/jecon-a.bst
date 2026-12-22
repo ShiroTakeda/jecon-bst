@@ -2925,7 +2925,7 @@ FUNCTION {format.output.chapter}
     'skip$
     { is.kanji.entry
         { bst.chapter.pre.jp chapter convert.num * bst.chapter.post.jp * }
-        { bst.chapter.pre chapter tie.or.space.connect * bst.chapter.post }
+        { bst.chapter.pre chapter tie.or.space.connect bst.chapter.post * }
       if$
       output.field
     }

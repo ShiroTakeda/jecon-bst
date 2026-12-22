@@ -100,6 +100,18 @@ jecon.bst の変更履歴．
     た。
   - customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-22: 英語文献で、`chapter` フィールドの前後の句読点が乱れるバグを修正（関
+  数 `format.output.chapter`）。
+
+  - `chapter` が文献の最後に来ると、「Micro Analysis, Chap. 5」のように文末のピリ
+    オドが付いていなかった。
+  - 書名の後にピリオドを付ける設定（jecon-a.bst、jecon-b.bst）で、書名の直後に
+    `chapter` が来ると、「Factor Mobility., Chap. 2」のように句読点が重なってい
+    た。「Factor Mobility. Chap. 2」と表示するようにした。
+  - `chapter` の直前のフィールドが「Econ.」のような略語のピリオドで終わる場合、そ
+    の後の「,」が付かなくなる（ページなど、ほかのフィールドと同じ動作）。
+  - customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 
