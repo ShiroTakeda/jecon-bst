@@ -125,6 +125,9 @@ jecon.bst の変更履歴．
   れていた。「Econ J.」と表示するようにした。既定の設定での出力は変わらない。
   customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-22: 実行されることのないコードを削除（関数 `format.lab.names.full`）。出力
+  は変わらない。customization フォルダ内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 

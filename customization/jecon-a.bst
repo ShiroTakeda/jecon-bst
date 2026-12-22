@@ -4393,8 +4393,6 @@ FUNCTION {format.lab.names.full}
 	if$
       }
     while$
-    numnames #1 > #1 #2 = and {", eds" *} {} if$
-    numnames #1 = #1 #2 = and {", ed" *} {} if$
 }
 
 %%% author name の label の作成 (abbreviated name).
