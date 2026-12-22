@@ -1461,16 +1461,21 @@ FUNCTION {add.period.x}
 }
 
 %%% "、" や "，"、"。"、"．" を除去し、"．" を付ける（に変える）関数（日本語文献用）
+% TeX Live 2021 までの upbibtex では，#-2 global.max$ substring$ で末尾の和文文字を
+% 除けないので，upbibtex のときは UTF-8 の3バイト分を除く #-4 を使う．text.length$ は
+% 波括弧を数えないので，文字列の長さを求めるのには使えない．
 FUNCTION {add.kanji.period.x}
 { duplicate$ 't :=
   % 後ろから1文字とって比較
   t #-1 #1 substring$ "，" =
   t #-1 #1 substring$ "。" = or
   t #-1 #1 substring$ "．" = or
-    { #-2 global.max$ substring$ bst.kuten.jp * }
+    { bst.pbibtex.version #2 = { #-2 } { #-4 } if$
+      global.max$ substring$ bst.kuten.jp * }
     { % 後ろから1文字とって比較
       t #-1 #1 substring$ "、" =
-	{ #-2 global.max$ substring$ bst.kuten.jp * }
+	{ bst.pbibtex.version #2 = { #-2 } { #-4 } if$
+	  global.max$ substring$ bst.kuten.jp * }
 	{ % 後ろから1文字とって比較
 	  t #-1 #1 substring$ "." =
 	    {#-2 global.max$ substring$ bst.kuten.jp * }
@@ -2231,6 +2236,7 @@ FUNCTION {remove.irrelevant.period.comma}
 }
 
 %%% 最後についている「，」、「、」、「．」、「．」を除去する関数 (邦訳書用)
+% 除き方は add.kanji.period.x と同じ（upbibtex のときは #-4，pbibtex のときは #-2）．
 FUNCTION {remove.irrelevant.kutoten}
 { 's :=
   s empty$
@@ -2240,7 +2246,8 @@ FUNCTION {remove.irrelevant.kutoten}
       t "，" = or
       t "。" = or
       t "．" = or
-	{ s #1 s text.length$ t text.length$ - substring$ "" * }
+	{ s bst.pbibtex.version #2 = { #-2 } { #-4 } if$
+	  global.max$ substring$ "" * }
 	{ s }
       if$
     }

@@ -158,6 +158,17 @@ jecon.bst の変更履歴．
   グも修正（関数 `nonascii.initial`、`fix.nonascii.von`）。TeX Live 2020 以前と
   2024 以降での出力は変わらない。customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-23: 2026-12-15 に修正した、日本語文献で句点が二重になるバグが、TeX Live
+  2021 までの upbibtex では直っていなかったのを修正（関数 `add.kanji.period.x`）。
+  `note = {絶版。}` が「絶版。．」のように表示されていた。TeX Live 2022 以降での出
+  力は変わらない。customization フォルダ内の bst ファイルにも反映。
+
+* 2026-12-23: `jpublisher = {{Springer} Japan}` や `jtitle = {{CO2}の本}` のように
+  波括弧を含む邦訳書の情報で、末尾の文字が欠けるバグを修正（関数
+  `remove.irrelevant.kutoten`）。2026-12-15 の修正で、波括弧を数えない
+  `text.length$` を使って文字列の長さを求めていたのが原因。customization フォルダ内
+  の bst ファイルにも反映。
+
 ## Ver. 6.7
 
 * 2026-12-01: 欧文の著者名で von 部（van der など）が表示されない場合があるバグ
