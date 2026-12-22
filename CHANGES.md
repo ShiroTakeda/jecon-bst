@@ -138,6 +138,11 @@ jecon.bst の変更履歴．
   `format.editors.alt`）。既定の設定での出力は変わらない。customization フォルダ内の
   bst ファイルにも反映。
 
+* 2026-12-22: `bst.use.bysame` が 2 のとき（jecon-b.bst など）、横棒で省略された日
+  本語文献の編者に、「（編）」ではなく「(ed.)」や「(eds.)」が付くバグを修正（関数
+  `format.output.editors`）。既定の設定での出力は変わらない。customization フォルダ
+  内の bst ファイルにも反映。
+
 
 ## Ver. 6.7
 

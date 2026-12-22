@@ -2085,13 +2085,13 @@ FUNCTION {format.output.editors}
 	  editor insert.bysame }
 	{ editor s remove.ss.period.auth }
       if$
-      s num.names$ #1 >
-        { s check.kanji.str
+      editor num.names$ #1 >
+        { editor check.kanji.str
             { bst.editor.jp * }
             { bst.editors * }
           if$
         }
-        { s check.kanji.str
+        { editor check.kanji.str
             { bst.editor.jp * }
             { bst.editor * }
           if$
