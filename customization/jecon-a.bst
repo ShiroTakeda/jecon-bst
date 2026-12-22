@@ -2702,7 +2702,7 @@ FUNCTION {convert.month}
 		{ tt "may" =
 		    { "May" }
 		    { tt "jun" =
-			{ "Jun" }
+			{ "June" }
 			{ tt "jul" =
 			    { "July" }
 			    { tt "aug" =
