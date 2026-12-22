@@ -1400,8 +1400,8 @@ FUNCTION {add.period.x}
     { % 後ろから2文字とって比較
       t #-1 #2 substring$ ". " =
 	{ #-3 global.max$ substring$ "." * }
-	{ t #-1 #2 substring$ ". " =
-	    { #-3 global.max$ substring$ "." * }
+	{ t #-1 #2 substring$ ", " =
+	    { #-3 global.max$ substring$ add.period$ }
 	    { t #-1 #2 substring$ ",'" =
 		{ #-3 global.max$ substring$ ".'" * }
 		{ t #-1 #2 substring$ ".'" =
