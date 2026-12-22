@@ -150,6 +150,13 @@ jecon.bst の変更履歴．
   を使うようにした。あわせて、関数 `remove.irrelevant.pre.kutoten` の文字位置の誤り
   も直した（出力は変わらない）。customization フォルダ内の bst ファイルにも反映。
 
+* 2026-12-23: TeX Live 2021〜2023 の upbibtex で、無関係な日本語文献の年に「2012d」
+  のような a, b が付き、並び順も変わるバグを修正（関数 `latin.fold`）。Ver. 6.7 か
+  ら起きていた。これらの版の upbibtex では、連結などで作った文字列の先頭の 1 文字
+  を正しく取り出せず、並べ替え用のキーが壊れていたため、先頭に空白を付けて 2 文字
+  目から読むようにした。同じ原因で「Łoś Nowak」のような姓が正しい位置に並ばないバ
+  グも修正（関数 `nonascii.initial`、`fix.nonascii.von`）。TeX Live 2020 以前と
+  2024 以降での出力は変わらない。customization フォルダ内の bst ファイルにも反映。
 
 ## Ver. 6.7
 

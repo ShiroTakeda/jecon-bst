@@ -4083,10 +4083,13 @@ FUNCTION {latin.fold.char}
   lf.out
 }
 
+% TeX Live 2023 までの upbibtex では，連結などで作った文字列の先頭の1文字を
+% #1 #1 substring$ で正しく取り出せない（1バイトだけになる）．そのため，先頭に空白を
+% 付けておき，2文字目から見ていく．
 FUNCTION {latin.fold}
-{ 'lf.s :=
+{ " " swap$ * 'lf.s :=
   "" 'lf.res :=
-  #1 'lf.i :=
+  #2 'lf.i :=
   % empty$ は空白だけの文字列も空とみなすので，終わりの判定には "" = を使う．
   { lf.s lf.i #1 substring$ 'lf.c :=
     lf.c "" = not
@@ -4139,8 +4142,9 @@ STRINGS { nv.s nv.von nv.tok nv.pre nv.post nv.c nv.rest nv.new }
 % 語が非 ASCII の文字（和文を除く）で始まるなら 1，そうでなければ 0 を返す．
 % upbibtex の substring$ は1文字分を返し，text.length$ はそのバイト数を返すので，
 % バイト数が 2 以上なら非 ASCII の文字と判断する．
+% 先頭に空白を付けて2文字目を取り出す理由は latin.fold と同じ．
 FUNCTION {nonascii.initial}
-{ #1 #1 substring$ 'nv.c :=
+{ " " swap$ * #2 #1 substring$ 'nv.c :=
   nv.c empty$
     { #0 }
     { nv.c is.kanji.str$
@@ -4168,8 +4172,9 @@ FUNCTION {fix.nonascii.von}
       "" 'nv.post :=
       "" 'nv.tok :=
       #0 'nv.depth :=
-      #1 'nv.i :=
-      nv.von " " * 'nv.von :=
+      % 先頭に空白を付けて2文字目から見ていく（理由は latin.fold と同じ）．
+      #2 'nv.i :=
+      " " nv.von * " " * 'nv.von :=
       % von 部を（波括弧の外の）空白で語に分け，非 ASCII の文字で始まる最初の語から
       % 後ろを nv.post に集める．empty$ は空白だけの文字列も空とみなすので，
       % 終わりの判定には "" = を使う．
